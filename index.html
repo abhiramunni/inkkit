@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InkKit — Fountain Pen Ink, Nibs & Paper, Sorted</title>
+<meta name="description" content="A warm writing-desk companion for fountain pens: pair nib, ink and paper, work out cost per page, track your ink shelf and never miss a pen cleaning.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f1e3cb;--ink:#2b1a12;--muted:#7a5c48;--bronze:#a9712f;--amber:#d9932c;--terra:#b4502e;--gold:#c9a24b;--card:#fffaf0;--line:#e3d0b4;--deep:#221106;--good:#5d7247;--bad:#a63d2a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.55}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.05}
+button,input,select{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#intro{position:fixed;inset:0;z-index:60;background:radial-gradient(900px 600px at 50% 18%,#5a3212,var(--deep) 72%);color:#f7e8cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .6s}
+#intro.gone{opacity:0;pointer-events:none}
+.nib{width:64px;height:84px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+#intro h1{font-size:clamp(46px,9vw,86px);margin:0}
+#intro h1 span{display:inline-block;animation:rise .8s both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+#intro p{margin:0;color:#e8cfa3;max-width:540px}
+.bar{width:min(320px,80vw);height:6px;background:#ffffff2b;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));transition:width .2s}
+#skipIntro{background:none;border:1px solid #c9a24b88;color:#f7e8cf;border-radius:99px;padding:8px 18px}
+.mast{position:sticky;top:0;z-index:40;background:#faf3e7ee;backdrop-filter:blur(10px);border-bottom:3px double var(--bronze)}
+.mast-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:18px;padding:10px 20px;flex-wrap:wrap}
+.logo{font-family:Fraunces,serif;font-weight:900;font-size:30px}
+.logo em{color:var(--terra);font-style:normal}
+.mast nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.mast nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:7px 11px;border-radius:99px}
+.mast nav a:hover{background:var(--paper2)}
+.hero{position:relative;overflow:hidden;background:var(--deep);color:#fff3da}
+.hero img{width:100%;height:min(74vh,640px);object-fit:cover;display:block;animation:ken 26s ease-in-out infinite alternate;opacity:.88}
+@keyframes ken{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+.hero-copy{position:absolute;inset:auto 0 0 0;padding:90px 20px 34px;background:linear-gradient(transparent,#221106e8 62%)}
+.hero-copy .in{max-width:1180px;margin:auto}
+.kicker{letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:800;color:var(--gold)}
+.hero h1{font-size:clamp(40px,7vw,76px);margin:8px 0;max-width:760px}
+.hero p{max-width:620px;color:#f0ddba;margin:0}
+.river{display:flex;height:26px}
+.river button{flex:1;border:0;padding:0;transition:flex .35s}
+.river button:hover{flex:1.8}
+.stats{max-width:1180px;margin:-34px auto 0;padding:0 20px;position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 40px #2b1a121f}
+.stat b{font-family:Fraunces,serif;font-size:32px;display:block}
+.stat span{color:var(--muted);font-size:13px;font-weight:600}
+main{max-width:1180px;margin:auto;padding:26px 20px 70px}
+section{padding:38px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:20px;flex-wrap:wrap}
+.sec-head .no{font-family:Fraunces,serif;color:var(--terra);font-weight:900;font-size:20px}
+.sec-head h2{font-size:clamp(28px,4vw,42px);margin:0}
+.sec-head p{margin:0;color:var(--muted);max-width:520px}
+.spread{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 30px #2b1a1212}
+.card h3{font-size:24px;margin:0 0 6px}
+.help{color:var(--muted);font-size:14px;margin:0 0 16px}
+label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:12px 0 5px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fffdf7;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{background:var(--ink);color:#fff3da;border:0;border-radius:99px;padding:11px 20px;font-weight:700;margin-top:16px}
+.btn.alt{background:var(--terra)} .btn.ghost{background:none;color:var(--ink);border:1px solid var(--bronze)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{border:1px solid var(--bronze);background:none;border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px}
+.chip.on{background:var(--ink);color:#fff3da}
+.big{font-family:Fraunces,serif;font-size:44px;font-weight:900;line-height:1}
+.verdict{border-left:5px solid var(--gold);background:var(--paper2);border-radius:0 14px 14px 0;padding:14px 16px;margin-top:16px}
+.verdict.bad{border-color:var(--bad)} .verdict.good{border-color:var(--good)}
+.stroke{height:54px;border-radius:14px;background:repeating-linear-gradient(0deg,#fffdf7,#fffdf7 17px,#e8dcc4 18px);display:flex;align-items:center;padding:0 16px;overflow:hidden;margin-top:14px}
+.stroke i{display:block;border-radius:99px;background:linear-gradient(90deg,#6b3410,var(--terra));transition:height .3s;width:100%}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.ledger div{background:var(--paper);border:1px dashed var(--bronze);border-radius:14px;padding:12px;text-align:center}
+.ledger b{font-family:Fraunces,serif;font-size:22px;display:block}
+.ledger span{font-size:12px;color:var(--muted);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.bottle{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.bottle .sw{height:86px;position:relative}
+.bottle .sw:after{content:"";position:absolute;inset:auto 0 0 0;height:26px;background:linear-gradient(transparent,#00000033)}
+.bottle .bd{padding:16px}
+.bottle h3{margin:0;font-size:21px}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:3px 9px;background:var(--paper2);color:var(--bronze)}
+.pill.warn{background:#f3d2c4;color:var(--bad)} .pill.ok{background:#dde5cf;color:var(--good)}
+.meter{height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--terra))}
+.small{font-size:13px;color:var(--muted)}
+.pen{display:flex;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:12px;flex-wrap:wrap}
+.pen .dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Fraunces,serif;font-weight:900;color:#fff3da;background:var(--bronze);flex:none}
+.pen .grow{flex:1;min-width:180px}.pen h3{margin:0;font-size:20px}
+.photo{border-radius:24px;overflow:hidden;position:relative;min-height:300px}
+.photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;animation:ken 30s ease-in-out infinite alternate}
+.photo figcaption{position:absolute;inset:auto 0 0 0;padding:44px 20px 16px;color:#fff3da;background:linear-gradient(transparent,#221106dd);font-family:Fraunces,serif;font-size:22px}
+.guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.guide{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:16px;padding:18px}
+.guide h3{margin:0 0 6px;font-size:20px}.guide p{margin:0;color:var(--muted);font-size:14px}
+.quizopt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fffdf7;font-weight:600}
+.quizopt.right{border-color:var(--good);background:#eef2e2}.quizopt.wrong{border-color:var(--bad);background:#f8e3da}
+#coach{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;background:var(--deep);color:#f7e8cf;border-radius:20px;padding:18px 20px;max-width:min(520px,92vw);box-shadow:0 24px 60px #0008;display:none}
+#coach.show{display:block}#coach h3{margin:0 0 4px}#coach p{margin:0;color:#e8cfa3;font-size:14px}
+footer{background:var(--deep);color:#e8cfa3;padding:36px 20px;text-align:center}
+@media(max-width:820px){.spread{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.ledger{grid-template-columns:1fr 1fr}.hero img{height:58vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="InkKit introduction">
+<svg class="nib" viewBox="0 0 64 84" aria-hidden="true"><path d="M32 4 L54 52 Q32 66 10 52 Z" fill="none" stroke="#c9a24b" stroke-width="3"/><circle cx="32" cy="40" r="5" fill="#d9932c"/><path d="M32 45 L32 62" stroke="#c9a24b" stroke-width="3"/></svg>
+<h1><span>I</span><span style="animation-delay:.08s">n</span><span style="animation-delay:.16s">k</span><span style="animation-delay:.24s;color:#d9932c">K</span><span style="animation-delay:.32s">i</span><span style="animation-delay:.4s">t</span></h1>
+<p>Pair the nib, ink and paper. Know what a page really costs. Never let a pen dry out.</p>
+<div class="bar"><i id="introBar"></i></div>
+<button id="skipIntro" type="button">Tap to skip</button>
+</div>
+
+<header class="mast"><div class="mast-in">
+<div class="logo">Ink<em>Kit</em></div>
+<nav aria-label="Sections">
+<a href="#pair">Pairing</a><a href="#cost">Cost</a><a href="#shelf">Ink shelf</a><a href="#pens">Pens</a><a href="#log">Writing log</a><a href="#guides">Guides</a>
+</nav></div></header>
+
+<div class="hero">
+<img src="inkkit-hero.webp" alt="A fountain pen with a gold nib resting on handwritten cream paper beside a glass ink bottle" onerror="this.style.display='none'">
+<div class="hero-copy"><div class="in">
+<div class="kicker">The writing desk, organised</div>
+<h1>Good ink deserves a good plan.</h1>
+<p>Three things decide how a fountain pen feels: the nib, the ink and the paper. InkKit matches them, prices every page, and keeps your pens clean and ready.</p>
+</div></div></div>
+<div class="river" aria-label="Ink colour river — tap a colour to filter your shelf">
+<button type="button" data-river="warm" style="background:#d9932c" aria-label="Warm inks"></button>
+<button type="button" data-river="warm" style="background:#b4502e" aria-label="Terracotta inks"></button>
+<button type="button" data-river="brown" style="background:#6b3410" aria-label="Brown inks"></button>
+<button type="button" data-river="black" style="background:#2b1a12" aria-label="Black inks"></button>
+<button type="button" data-river="all" style="background:#c9a24b" aria-label="All inks"></button>
+</div>
+
+<div class="stats">
+<div class="stat"><b id="statBottles">0</b><span>ink bottles on your shelf</span></div>
+<div class="stat"><b id="statMl">0 ml</b><span>ink left to write with</span></div>
+<div class="stat"><b id="statPaid">₹0</b><span>spent on ink so far</span></div>
+<div class="stat"><b id="statDue">0</b><span>pens due a cleaning</span></div>
+</div>
+
+<main>
+<section id="pair">
+<div class="sec-head"><span class="no">01</span><h2>Will this trio behave?</h2><p>Pick a nib, an ink and a paper. In plain words: will it feather, skip, or write like a dream?</p></div>
+<div class="spread">
+<div class="card">
+<h3>The trio</h3><p class="help">A broad nib with wet ink on cheap paper floods. A fine nib with dry ink on smooth paper skips. Balance is everything.</p>
+<label for="nibSel">Nib size</label>
+<select id="nibSel"><option value="1">Extra fine (EF)</option><option value="2">Fine (F)</option><option value="3" selected>Medium (M)</option><option value="4">Broad (B)</option><option value="5">Stub / italic</option></select>
+<label for="wetSel">How wet is the ink?</label>
+<select id="wetSel"><option value="0">Dry — restrained flow</option><option value="1" selected>Normal — most inks</option><option value="2">Wet — generous flow</option></select>
+<label for="paperSel">Paper</label>
+<select id="paperSel"><option value="1">Cheap absorbent notebook</option><option value="2">Everyday notebook</option><option value="3" selected>Smooth premium paper</option><option value="4">Cotton / very smooth paper</option></select>
+<div class="stroke" aria-hidden="true"><i id="strokeLine" style="height:6px"></i></div>
+<p class="small">The line above thickens with your nib and ink choice — roughly how bold your writing will look.</p>
+</div>
+<div class="card">
+<h3>The verdict</h3><p class="help">What to expect on the page, before you commit a whole journal to it.</p>
+<div class="big" id="pairVerdict">Good match</div>
+<div class="verdict" id="pairBox"><span id="pairNote"></span></div>
+<div class="ledger">
+<div><b id="lineWidth">0.6 mm</b><span>approx. line width</span></div>
+<div><b id="dryTime">9 sec</b><span>dry time, roughly</span></div>
+<div><b id="flowScore">4 / 7</b><span>ink flow score</span></div>
+</div>
+<p class="small" style="margin-top:14px">Rule of thumb: the wetter and broader the pen, the better the paper needs to be. When in doubt, test on the last page first.</p>
+</div>
+</div>
+</section>
+
+<section id="cost">
+<div class="sec-head"><span class="no">02</span><h2>What does a page cost?</h2><p>Bottled ink feels dear and cartridges feel cheap. Per page, it is usually the other way round.</p></div>
+<div class="spread">
+<div class="card">
+<h3>Your bottle and pen</h3><p class="help">A typical converter fill is about 0.8 ml and writes roughly 10–15 A5 pages with a medium nib.</p>
+<div class="row"><div><label for="bottleMl">Bottle size (ml)</label><input id="bottleMl" type="number" min="1" value="50"></div>
+<div><label for="bottlePrice">Bottle price (₹)</label><input id="bottlePrice" type="number" min="0" value="1450"></div></div>
+<div class="row"><div><label for="fillMl">One fill (ml)</label><input id="fillMl" type="number" min="0.1" step="0.1" value="0.8"></div>
+<div><label for="pagesFill">Pages per fill</label><input id="pagesFill" type="number" min="1" value="12"></div></div>
+<div class="row"><div><label for="pagesDay">Pages you write a day</label><input id="pagesDay" type="number" min="1" value="4"></div>
+<div><label for="cartPrice">One cartridge costs (₹)</label><input id="cartPrice" type="number" min="0" value="45"></div></div>
+</div>
+<div class="card">
+<h3>The honest maths</h3><p class="help">Every fill, every page, and what cartridges would have cost instead.</p>
+<div class="big" id="costPage">₹1.93</div><p class="help" style="margin:4px 0 0">per written page, from this bottle</p>
+<div class="ledger">
+<div><b id="fillsBottle">62</b><span>fills in the bottle</span></div>
+<div><b id="costFill">₹23</b><span>cost of one fill</span></div>
+<div><b id="bottleDays">188 days</b><span>bottle lasts you</span></div>
+<div><b id="totalPages">750</b><span>pages in the bottle</span></div>
+<div><b id="cartSave">₹22</b><span>saved per fill vs cartridge</span></div>
+<div><b id="cartSave100">₹2,180</b><span>saved over 100 fills</span></div>
+</div>
+<div class="verdict good" id="costNote"></div>
+</div>
+</div>
+</section>
+
+<section id="shelf">
+<div class="sec-head"><span class="no">03</span><h2>Your ink shelf</h2><p>Ink keeps for years unopened, but once opened, use the oldest first. Anything open over two years gets flagged.</p></div>
+<div class="chips" role="group" aria-label="Filter inks">
+<button type="button" class="chip on" data-family="all">All inks</button>
+<button type="button" class="chip" data-family="warm">Warm</button>
+<button type="button" class="chip" data-family="brown">Brown</button>
+<button type="button" class="chip" data-family="black">Black</button>
+</div>
+<div class="grid" id="shelfGrid"></div>
+<p class="small" id="ledgerLine" style="margin-top:14px"></p>
+<div class="spread" style="margin-top:18px">
+<div class="card">
+<h3>Add a bottle</h3><p class="help">Name it, size it, price it. It joins the shelf and the totals at the top.</p>
+<label for="newName">Ink name</label><input id="newName" type="text" placeholder="e.g. Monsoon Teal">
+<div class="row"><div><label for="newFamily">Colour family</label><select id="newFamily"><option value="warm">Warm</option><option value="brown">Brown</option><option value="black">Black</option></select></div>
+<div><label for="newMl">Bottle size (ml)</label><input id="newMl" type="number" min="1" value="30"></div></div>
+<div class="row"><div><label for="newLeft">Left now (ml)</label><input id="newLeft" type="number" min="0" value="30"></div>
+<div><label for="newPrice">Price paid (₹)</label><input id="newPrice" type="number" min="0" value="900"></div></div>
+<button type="button" class="btn alt" id="addBottle">Add to shelf</button>
+<button type="button" class="btn ghost" id="removeSamples">Remove sample bottles</button>
+</div>
+<figure class="photo" style="margin:0">
+<img src="inkkit-flatlay.webp" alt="Ink bottles and painted swatch cards in amber, terracotta and brown on ivory paper" onerror="this.style.display='none'">
+<figcaption>Swatch it before you fill it.</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="pens">
+<div class="sec-head"><span class="no">04</span><h2>Pens and their cleanings</h2><p>Standard ink: flush monthly. Shimmer ink: every two weeks. Iron-gall and pigment: weekly, no excuses.</p></div>
+<div id="penList"></div>
+<div class="card">
+<h3>Add a pen</h3><p class="help">Tell InkKit what is in it, and it works out when the next flush is due.</p>
+<div class="row"><div><label for="penName">Pen name</label><input id="penName" type="text" placeholder="e.g. Green Demonstrator"></div>
+<div><label for="penNib">Nib</label><select id="penNib"><option>EF</option><option>F</option><option selected>M</option><option>B</option><option>Stub</option></select></div></div>
+<label for="penInk">Ink type inside</label>
+<select id="penInk"><option value="standard">Standard dye ink — clean every 28 days</option><option value="shimmer">Shimmer ink — every 14 days</option><option value="pigment">Pigment ink — every 10 days</option><option value="irongall">Iron-gall ink — every 7 days</option></select>
+<button type="button" class="btn" id="addPen">Add pen</button>
+</div>
+</section>
+
+<section id="log">
+<div class="sec-head"><span class="no">05</span><h2>Writing log</h2><p>Pages become words. A medium nib fits roughly 300 words on an A5 page; finer nibs fit more.</p></div>
+<div class="spread">
+<div class="card">
+<h3>Log a session</h3><p class="help">Finished a journal spread or a letter? Put it down while the ink dries.</p>
+<div class="row"><div><label for="logPages">Pages written</label><input id="logPages" type="number" min="1" value="3"></div>
+<div><label for="logNib">Nib used</label><select id="logNib"><option value="380">EF — about 380 words a page</option><option value="340">F — about 340</option><option value="300" selected>M — about 300</option><option value="240">B — about 240</option><option value="200">Stub — about 200</option></select></div></div>
+<button type="button" class="btn alt" id="addLog">Log session</button>
+<div class="ledger">
+<div><b id="logTotalPages">0</b><span>pages logged</span></div>
+<div><b id="logTotalWords">0</b><span>words, roughly</span></div>
+<div><b id="logSessions">0</b><span>sessions</span></div>
+</div>
+</div>
+<div class="card">
+<h3>Recent sessions</h3><p class="help">Your last few sittings at the desk.</p>
+<div id="logList"></div>
+<button type="button" class="btn ghost" id="copySummary">Copy my InkKit summary</button>
+<p class="small" id="copyNote" aria-live="polite"></p>
+</div>
+</div>
+</section>
+
+<section id="guides">
+<div class="sec-head"><span class="no">06</span><h2>Desk guides</h2><p>Six short lessons that save nibs, ink and good paper.</p></div>
+<div class="guides" id="guideGrid"></div>
+<div class="spread" style="margin-top:22px">
+<div class="card">
+<h3>Nib knowledge check</h3><p class="help">Six quick questions. <span id="quizMeta">Best score is saved on this device.</span></p>
+<div id="quizBox"></div>
+</div>
+<div class="card">
+<h3>Your data stays yours</h3>
+<p class="help">Everything lives in this browser only — no account, no upload. Sample bottles and pens are clearly removable, and erasing takes two taps so it never happens by accident.</p>
+<button type="button" class="btn ghost" id="eraseAll">Erase everything</button>
+<p class="small" id="eraseNote" aria-live="polite"></p>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="serif" style="font-size:26px;color:#fff3da">InkKit</div>
+<p>Built for slow writing. Prices and dry times are honest estimates — your nib, hand and paper will have the final word.</p>
+</footer>
+
+<div id="coach" role="dialog" aria-label="Quick tour">
+<h3 id="coachTitle"></h3><p id="coachText"></p>
+<button type="button" class="btn alt" id="coachNext">Next</button>
+<button type="button" class="btn ghost" id="coachSkip" style="color:#f7e8cf;border-color:#c9a24b">Skip tour</button>
+</div>
+
+<script>
+"use strict";
+var KEY="inkkit_v1";
+var DAY=86400000;
+function daysAgo(n){return Date.now()-n*DAY}
+function seed(){return{samples:true,seen:false,quizBest:0,
+bottles:[
+{name:"Sepia No. 9",family:"brown",ml:50,left:32,price:1450,opened:Date.UTC(2025,1,10),color:"#6b3410",sample:true},
+{name:"Terracotta Dusk",family:"warm",ml:30,left:9,price:980,opened:Date.UTC(2023,7,1),color:"#b4502e",sample:true},
+{name:"Amber Field",family:"warm",ml:30,left:24,price:760,opened:Date.UTC(2026,5,15),color:"#d9932c",sample:true},
+{name:"Espresso Black",family:"black",ml:60,left:48,price:620,opened:Date.UTC(2026,0,20),color:"#2b1a12",sample:true}],
+pens:[
+{name:"Everyday Brass",nib:"M",ink:"standard",cleaned:daysAgo(10),sample:true},
+{name:"Walnut Stub",nib:"Stub",ink:"shimmer",cleaned:daysAgo(20),sample:true},
+{name:"Pocket EF",nib:"EF",ink:"irongall",cleaned:daysAgo(3),sample:true}],
+log:[{pages:6,words:1800,when:daysAgo(2)},{pages:4,words:1360,when:daysAgo(5)}]}}
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+save();
+function $(id){return document.getElementById(id)}
+function fmt(n){return n.toLocaleString("en-IN")}
+function money(n){return "₹"+fmt(Math.round(n))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var INTERVAL={standard:28,shimmer:14,pigment:10,irongall:7};
+var INKLABEL={standard:"Standard ink",shimmer:"Shimmer ink",pigment:"Pigment ink",irongall:"Iron-gall ink"};
+
+/* intro */
+(function(){
+var quick=S.seen,bar=$("introBar"),t0=Date.now(),dur=quick?900:3400;
+var iv=setInterval(function(){var p=Math.min(100,(Date.now()-t0)/dur*100);bar.style.width=p+"%";
+if(p>=100){clearInterval(iv);close()}},60);
+function close(){$("intro").classList.add("gone");S.seen=true;save();maybeCoach()}
+$("skipIntro").addEventListener("click",function(){clearInterval(iv);close()});
+$("intro").addEventListener("click",function(e){if(e.target.id==="intro"){clearInterval(iv);close()}});
+})();
+
+/* coach */
+var coachStep=-1;
+var COACH=[["Start with the trio","Section 01 checks whether your nib, ink and paper will feather, skip or sing."],
+["Then price the page","Section 02 shows what a written page really costs — and why bottles beat cartridges."],
+["Keep pens ready","Sections 03 and 04 track your ink shelf and tell you which pen needs a flush."]];
+function maybeCoach(){if(S.coachDone)return;coachStep=0;showCoach()}
+function showCoach(){if(coachStep<0||coachStep>=COACH.length){$("coach").classList.remove("show");S.coachDone=true;save();return}
+$("coachTitle").textContent=COACH[coachStep][0];$("coachText").textContent=COACH[coachStep][1];
+$("coachNext").textContent=coachStep===COACH.length-1?"Start writing":"Next";
+$("coach").classList.add("show")}
+$("coachNext").addEventListener("click",function(){coachStep++;showCoach()});
+$("coachSkip").addEventListener("click",function(){coachStep=99;showCoach()});
+
+/* pairing */
+var NIBW={1:0.35,2:0.45,3:0.6,4:0.85,5:1.1};
+function pair(){
+var nib=+$("nibSel").value,wet=+$("wetSel").value,paper=+$("paperSel").value;
+var flow=nib+wet,diff=flow-(paper+2);
+var width=NIBW[nib]*(1+(wet-1)*0.12+(paper===1?0.18:paper===4?-0.06:0));
+var dry=Math.max(2,Math.round(4+flow*2-paper));
+var v,note,cls;
+if(diff>=2){v="Too wet for this paper";cls="bad";note="Expect feathering, bleed-through and slow drying. Move to smoother paper, a drier ink, or a finer nib."}
+else if(diff===1){v="Rich, but watch it";cls="";note="A lush, wet line. Lovely for headings and signatures — just check the back of the page for bleed."}
+else if(diff>=-1){v="Good match";cls="good";note="Flow and paper are in balance. Expect a clean line, honest colour and drying you can live with."}
+else if(diff>=-3){v="A little dry";cls="";note="This may feel scratchy and pale. A wetter ink or a broader nib will wake it up."}
+else{v="Too dry — will skip";cls="bad";note="Hard starts and skipping are likely. Change the ink first; it is the cheapest fix."}
+$("pairVerdict").textContent=v;$("pairNote").textContent=note;
+$("pairBox").className="verdict "+cls;
+$("lineWidth").textContent=width.toFixed(2).replace(/0$/,"")+" mm";
+$("dryTime").textContent=dry+" sec";
+$("flowScore").textContent=flow+" / 7";
+$("strokeLine").style.height=Math.max(2,Math.round(width*11))+"px";
+}
+["nibSel","wetSel","paperSel"].forEach(function(id){$(id).addEventListener("change",pair)});
+
+/* cost */
+function cost(){
+var ml=Math.max(1,+$("bottleMl").value||1),price=Math.max(0,+$("bottlePrice").value||0);
+var fill=Math.max(0.1,+$("fillMl").value||0.8),pf=Math.max(1,+$("pagesFill").value||12);
+var pd=Math.max(1,+$("pagesDay").value||1),cart=Math.max(0,+$("cartPrice").value||0);
+var fills=ml/fill,pages=fills*pf,perPage=pages?price/pages:0,perFill=fills?price/fills:0;
+var saveFill=cart-perFill;
+$("costPage").textContent="₹"+perPage.toFixed(2);
+$("fillsBottle").textContent=fmt(Math.floor(fills));
+$("costFill").textContent=money(perFill);
+$("bottleDays").textContent=fmt(Math.round(pages/pd))+" days";
+$("totalPages").textContent=fmt(Math.round(pages));
+$("cartSave").textContent=(saveFill<0?"−":"")+money(Math.abs(saveFill));
+$("cartSave100").textContent=(saveFill<0?"−":"")+money(Math.abs(saveFill*100));
+$("costNote").textContent=saveFill>0?
+"Plainly: each fill from this bottle costs "+money(perFill)+" against "+money(cart)+" for a cartridge. Over 100 fills you keep "+money(saveFill*100)+" — and throw away far less plastic.":
+"Plainly: at this bottle price, cartridges are not dearer per fill. Buy this ink for its colour, not its savings.";
+$("costNote").className="verdict "+(saveFill>0?"good":"");
+}
+["bottleMl","bottlePrice","fillMl","pagesFill","pagesDay","cartPrice"].forEach(function(id){$(id).addEventListener("input",cost)});
+
+/* shelf */
+var filter="all";
+function monthsOpen(b){return (Date.now()-b.opened)/(30.44*DAY)}
+function renderShelf(){
+var list=S.bottles.filter(function(b){return filter==="all"||b.family===filter});
+$("shelfGrid").innerHTML=list.length?list.map(function(b){
+var i=S.bottles.indexOf(b),old=monthsOpen(b)>24,low=b.left<10,pct=b.ml?Math.round(b.left/b.ml*100):0;
+return '<article class="bottle"><div class="sw" style="background:linear-gradient(135deg,'+b.color+','+b.color+'bb)"></div><div class="bd">'
++'<h3>'+esc(b.name)+'</h3><span class="pill">'+esc(b.family)+'</span> '
++(old?'<span class="pill warn">Use first — open 2+ years</span>':low?'<span class="pill warn">Running low</span>':'<span class="pill ok">Healthy</span>')
++'<div class="meter"><i style="width:'+pct+'%"></i></div>'
++'<p class="small">'+b.left+' ml left of '+b.ml+' ml ('+pct+'%) · '+money(b.price)+' paid · '+money(b.ml?b.price/b.ml:0)+'/ml</p>'
++'<button type="button" class="chip" data-use="'+i+'">Used 1 ml</button> '
++'<button type="button" class="chip" data-delb="'+i+'">Remove</button></div></article>'}).join("")
+:'<p class="small">No bottles in this family yet. Add one below.</p>';
+var paid=S.bottles.reduce(function(a,b){return a+b.price},0);
+var left=S.bottles.reduce(function(a,b){return a+b.left},0);
+$("statBottles").textContent=S.bottles.length;
+$("statMl").textContent=fmt(left)+" ml";
+$("statPaid").textContent=money(paid);
+if(S.bottles.length){var dear=S.bottles.slice().sort(function(a,b){return b.price/b.ml-a.price/a.ml})[0];
+$("ledgerLine").textContent="Dearest ink on the shelf: "+dear.name+" at "+money(dear.price/dear.ml)+"/ml. Cheapest writing usually hides in the big plain bottle."}
+else $("ledgerLine").textContent="Your shelf is empty — add your first bottle below.";
+}
+document.addEventListener("click",function(e){
+var u=e.target.getAttribute&&e.target.getAttribute("data-use");
+var d=e.target.getAttribute&&e.target.getAttribute("data-delb");
+var c=e.target.getAttribute&&e.target.getAttribute("data-clean");
+var dp=e.target.getAttribute&&e.target.getAttribute("data-delp");
+if(u!==null&&u!==undefined){var b=S.bottles[+u];if(b&&b.left>0){b.left=Math.max(0,b.left-1);save();renderShelf()}}
+if(d!==null&&d!==undefined){S.bottles.splice(+d,1);save();renderShelf()}
+if(c!==null&&c!==undefined){var p=S.pens[+c];if(p){p.cleaned=Date.now();save();renderPens()}}
+if(dp!==null&&dp!==undefined){S.pens.splice(+dp,1);save();renderPens()}
+});
+function setFilter(f){filter=f;
+document.querySelectorAll("[data-family]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-family")===f)});
+renderShelf()}
+document.querySelectorAll("[data-family]").forEach(function(b){b.addEventListener("click",function(){setFilter(b.getAttribute("data-family"))})});
+document.querySelectorAll("[data-river]").forEach(function(b){b.addEventListener("click",function(){setFilter(b.getAttribute("data-river"));
+var s=$("shelf");if(s.scrollIntoView)s.scrollIntoView({behavior:"smooth"})})});
+var FAMCOLOR={warm:"#b4502e",brown:"#6b3410",black:"#2b1a12"};
+$("addBottle").addEventListener("click",function(){
+var name=$("newName").value.trim();if(!name){$("newName").focus();return}
+var ml=Math.max(1,+$("newMl").value||30);
+S.bottles.push({name:name,family:$("newFamily").value,ml:ml,
+left:Math.min(ml,Math.max(0,+$("newLeft").value||0)),
+price:Math.max(0,+$("newPrice").value||0),opened:Date.now(),color:FAMCOLOR[$("newFamily").value]});
+$("newName").value="";save();renderShelf()});
+$("removeSamples").addEventListener("click",function(){
+if(!S.samples)return;
+S.bottles=S.bottles.filter(function(b){return !b.sample});
+S.pens=S.pens.filter(function(p){return !p.sample});
+S.samples=false;save();renderShelf();renderPens()});
+
+/* pens */
+function dueInfo(p){var due=p.cleaned+INTERVAL[p.ink]*DAY;return Math.round((due-Date.now())/DAY)}
+function renderPens(){
+var due=0;
+$("penList").innerHTML=S.pens.length?S.pens.map(function(p,i){
+var d=dueInfo(p);if(d<=0)due++;
+var label=d<0?"Overdue by "+(-d)+(d===-1?" day":" days"):d===0?"Clean it today":"Due in "+d+(d===1?" day":" days");
+return '<div class="pen"><div class="dot">'+esc(p.nib)+'</div><div class="grow"><h3>'+esc(p.name)+'</h3>'
++'<span class="small">'+INKLABEL[p.ink]+' · flush every '+INTERVAL[p.ink]+' days</span></div>'
++'<span class="pill '+(d<=0?"warn":"ok")+'">'+label+'</span>'
++'<button type="button" class="chip" data-clean="'+i+'">Cleaned it</button>'
++'<button type="button" class="chip" data-delp="'+i+'">Remove</button></div>'}).join("")
+:'<p class="small">No pens yet. Add your first below.</p>';
+$("statDue").textContent=due;
+}
+$("addPen").addEventListener("click",function(){
+var name=$("penName").value.trim();if(!name){$("penName").focus();return}
+S.pens.push({name:name,nib:$("penNib").value,ink:$("penInk").value,cleaned:Date.now()});
+$("penName").value="";save();renderPens()});
+
+/* log */
+function renderLog(){
+var pages=S.log.reduce(function(a,l){return a+l.pages},0);
+var words=S.log.reduce(function(a,l){return a+l.words},0);
+$("logTotalPages").textContent=fmt(pages);
+$("logTotalWords").textContent=fmt(words);
+$("logSessions").textContent=S.log.length;
+$("logList").innerHTML=S.log.length?S.log.slice().sort(function(a,b){return b.when-a.when}).slice(0,6).map(function(l){
+return '<p class="small" style="border-bottom:1px dashed var(--line);padding:8px 0;margin:0"><strong style="color:var(--ink)">'
++l.pages+' pages</strong> · about '+fmt(l.words)+' words · '+new Date(l.when).toLocaleDateString("en-IN",{day:"numeric",month:"short"})+'</p>'}).join("")
+:'<p class="small">No sessions yet. Your first page is waiting.</p>';
+}
+$("addLog").addEventListener("click",function(){
+var pages=Math.max(1,+$("logPages").value||1),wpp=+$("logNib").value;
+S.log.push({pages:pages,words:pages*wpp,when:Date.now()});save();renderLog()});
+$("copySummary").addEventListener("click",function(){
+var left=S.bottles.reduce(function(a,b){return a+b.left},0);
+var pages=S.log.reduce(function(a,l){return a+l.pages},0);
+var words=S.log.reduce(function(a,l){return a+l.words},0);
+var due=S.pens.filter(function(p){return dueInfo(p)<=0}).length;
+var text="My InkKit summary: "+S.bottles.length+" ink bottles ("+left+" ml left), "+S.pens.length+" pens ("+due+" due a cleaning), "+pages+" pages and about "+fmt(words)+" words logged.";
+function done(){$("copyNote").textContent="Copied — paste it anywhere."}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){$("copyNote").textContent=text})}
+else $("copyNote").textContent=text});
+
+/* guides + quiz */
+var GUIDES=[
+["Flush with plain water","Fill and empty with lukewarm water until it runs clear. No soap, no hot water — both can harm feeds and seals."],
+["Shimmer needs babysitting","Glitter particles settle and clog. Roll the pen gently before writing, and flush every two weeks."],
+["Store pens nib-up","A capped pen stored nib-up keeps ink out of the cap and starts cleanly after a quiet weekend."],
+["Paper is half the pen","Feathering is usually the paper, not the pen. One smooth notebook can rescue three scratchy writers."],
+["Never mix inks in the pen","Mix in a sample vial first. Some inks react and turn to sludge that no flush will forgive."],
+["A dry pen is not a dead pen","Dip just the nib tip in water, wait a minute, and write. Nine times out of ten it comes back to life."]];
+$("guideGrid").innerHTML=GUIDES.map(function(g){return '<article class="guide"><h3>'+g[0]+'</h3><p>'+g[1]+'</p></article>'}).join("");
+var QUIZ=[
+["How often should a pen with standard ink be flushed?",["Every day","About monthly","Once a year"],1,"Monthly keeps dye from building up in the feed."],
+["Shimmer ink clogs because…",["It is too thin","Glitter particles settle","It evaporates"],1,"Roll the pen gently and flush every two weeks."],
+["Feathering on the page usually means…",["The nib is broken","Wet ink on absorbent paper","You press too softly"],1,"Better paper fixes most feathering instantly."],
+["Iron-gall ink needs cleaning…",["Weekly","Never","Every six months"],0,"It is acidic and can harm a neglected pen."],
+["The cheapest way to write is usually…",["Cartridges","Bottled ink with a converter","Disposable pens"],1,"Per fill, bottled ink often costs half a cartridge."],
+["A pen stored for the weekend should rest…",["Nib-down in a cup","Capped, nib-up","Uncapped on the desk"],1,"Nib-up keeps ink out of the cap."]];
+var qi=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+$("quizMeta").textContent="Best score: "+S.quizBest+" of "+QUIZ.length+" (saved on this device).";
+if(qi>=QUIZ.length){$("quizBox").innerHTML='<p class="big" style="font-size:34px">'+qScore+' / '+QUIZ.length+'</p><p class="help">'
++(qScore===QUIZ.length?"A true desk keeper. Your pens are in safe hands.":qScore>=4?"Solid. Your nibs thank you.":"The guides above hold every answer — worth a slow read.")
++'</p><button type="button" class="btn" id="quizAgain">Try again</button>';
+$("quizAgain").addEventListener("click",function(){qi=0;qScore=0;qAnswered=false;renderQuiz()});return}
+var q=QUIZ[qi];qAnswered=false;
+$("quizBox").innerHTML='<p class="small">Question '+(qi+1)+' of '+QUIZ.length+' · score '+qScore+'</p><h3>'+q[0]+'</h3>'
++q[1].map(function(o,i){return '<button type="button" class="quizopt" data-q="'+i+'">'+o+'</button>'}).join("")
++'<p class="small" id="quizWhy" aria-live="polite"></p>';
+document.querySelectorAll("[data-q]").forEach(function(b){b.addEventListener("click",function(){
+if(qAnswered)return;qAnswered=true;var pick=+b.getAttribute("data-q");
+document.querySelectorAll("[data-q]").forEach(function(x,i){if(i===q[2])x.classList.add("right");else if(i===pick)x.classList.add("wrong")});
+if(pick===q[2])qScore++;
+$("quizWhy").innerHTML=(pick===q[2]?"Right. ":"Not quite. ")+q[3]+' <button type="button" class="chip" id="quizNext">'+(qi===QUIZ.length-1?"See score":"Next question")+'</button>';
+$("quizNext").addEventListener("click",function(){qi++;if(qi>=QUIZ.length&&qScore>S.quizBest){S.quizBest=qScore;save()}renderQuiz()});
+})});
+}
+
+/* erase */
+var eraseArmed=false;
+$("eraseAll").addEventListener("click",function(){
+if(!eraseArmed){eraseArmed=true;$("eraseAll").textContent="Tap again to erase everything";
+$("eraseNote").textContent="This removes your shelf, pens and log from this browser.";return}
+S=seed();S.seen=true;S.coachDone=true;eraseArmed=false;
+$("eraseAll").textContent="Erase everything";$("eraseNote").textContent="Fresh desk. Sample shelf restored.";
+save();setFilter("all");renderPens();renderLog();qi=0;qScore=0;renderQuiz()});
+
+pair();cost();renderShelf();renderPens();renderLog();renderQuiz();
+</script>
+</body>
+</html>
